@@ -35,11 +35,26 @@ jobs:
             git checkout "${{ github.ref_name }}"
             git pull origin "${{ github.ref_name }}"
 
-            if [ ! -f .env ]; then
-              echo "ERROR: .env file not found in $APP_DIR. Create it from .env.example before deploying."
-              exit 1
+            if ! command -v docker >/dev/null 2>&1; then
+              curl -fsSL https://get.docker.com | sudo sh
+              sudo usermod -aG docker "$USER" || true
             fi
 
-            docker compose build
-            docker compose up -d --remove-orphans
-            docker image prune -f
+            DOCKER_CMD="docker"
+            if ! docker info >/dev/null 2>&1; then
+              DOCKER_CMD="sudo docker"
+            fi
+
+            $DOCKER_CMD compose build
+
+            if [ ! -f .env ]; then
+              if [ -n "${{ secrets.LIVEKIT_KEYS }}" ]; then
+                printf "LIVEKIT_DOMAIN=%s\nLIVEKIT_KEYS=%s\n" "${{ secrets.LIVEKIT_DOMAIN || 'livekit.onov.com' }}" "${{ secrets.LIVEKIT_KEYS }}" > .env
+              else
+                echo "ERROR: .env file not found in $APP_DIR. Create it on EC2 or set LIVEKIT_KEYS in GitHub Secrets."
+                exit 1
+              fi
+            fi
+
+            $DOCKER_CMD compose up -d --remove-orphans
+            $DOCKER_CMD image prune -f
