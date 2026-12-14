@@ -1,0 +1,15 @@
+# LiveKit Server configuration for single-node EC2 deployment
+# API keys are injected via LIVEKIT_KEYS in .env (gitignored)
+
+port: 7880
+
+rtc:
+  port_range_start: 50000
+  port_range_end: 60000
+  tcp_port: 7881
+  use_external_ip: true
+
+logging:
+  level: info
+  pion_level: error
+  json: true

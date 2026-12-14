@@ -27,3 +27,8 @@ proto/
 .idea/
 
 dist/
+
+# Environment files
+.env
+.env.*
+!.env.example

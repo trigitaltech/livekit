@@ -1,0 +1,32 @@
+services:
+  livekit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: livekit-server:local
+    container_name: livekit-server
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: livekit-caddy
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - livekit
+
+volumes:
+  caddy_data:
+  caddy_config:
